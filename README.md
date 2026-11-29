@@ -11,12 +11,23 @@ To build
 Against an installed Irken (python3 util/install.py in the compiler
 repo; set IRKENLIB if it isn't installed in /usr/local/lib/irken/):
 
-    $ irken serve.scm
-    $ irken acme/acme.scm
+    $ make                # serve and serve-x402
+    $ make all            # and acme/acme, source/source, the test programs
+    $ make test           # the tests (python3, openssl, curl with HTTP/2)
 
-and install them as, e.g., /usr/local/sbin/irken-h2d and
+or against a built compiler tree, without installing it:
+
+    $ make IRKEN_DIR=../irken-compiler
+
+(make serve, make acme/acme, ... build one; make clean removes what
+make builds.  irken serve.scm and so on work too.)  Install serve and
+acme/acme as, e.g., /usr/local/sbin/irken-h2d and
 /usr/local/bin/irken-acme.  These build against the installed copy of
-Irken's libraries, so re-install Irken after changing them.
+Irken's libraries, so re-install Irken (and make clean) after changing
+them.
+
+serve.scm and serve-x402.scm are the same server, serve-main.scm;
+serve-x402 adds x402 payments (below).  serve has none of that code.
 
 irken_h2d.sh is a FreeBSD rc script: see the comments at its top.
 
@@ -84,6 +95,15 @@ keep 7, bzip2'd):
 (the child pid file is the server's own pid; /var/run/irken_h2d.pid is
 daemon(8)'s, and daemon doesn't pass SIGHUP on.)  If the server can't
 reopen the log, it logs why and keeps writing to the old file.
+
+x402 payments
+-------------
+
+serve-x402 is serve with x402 payments: with -x402 <file>, it charges
+for priced paths (HTTP 402 Payment Required, paid in e.g. USDC),
+verified and settled by a facilitator.  Logged-in users (-users,
+-passkeys) don't pay.  serve and serve-x402 are the same server
+(serve-main.scm); serve has none of the x402 code.  See x402/README.md.
 
 Certificates
 ------------

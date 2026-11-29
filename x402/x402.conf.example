@@ -1,0 +1,30 @@
+# x402 payments for irken-h2d: serve-x402 -x402 <this file>.  see x402/README.md.
+
+# who verifies and settles payments.  x402.org's facilitator is for
+#   testnets.  (one that needs an API key isn't supported yet.)
+facilitator     https://x402.org/facilitator
+# facilitator-root /path/to/cert.pem   # trust only this, instead of the system's roots
+
+# the network (CAIP-2) and token: here, USDC on Base Sepolia.
+network         eip155:84532
+asset           0x036CbD53842c5426634e7929541eC2318f3dCF7e
+asset-name      USDC
+asset-version   2
+
+# your address: payments go straight here.  the server holds no key.
+#   "pay-to <host> <address>" gives one host (a directory under -root)
+#   its own; this one is for the rest.
+pay-to          0x0000000000000000000000000000000000000000
+# pay-to example.com  0x0000000000000000000000000000000000000001
+
+# seconds a client has to complete a payment.
+max-timeout     60
+
+# price <where> <amount in atomic units> <description>
+#   <where> is a path prefix for every host the server serves, or
+#   https://<host>/<prefix> for one.  USDC has 6 decimals: 10000 is
+#   0.01 USDC.  a host's own prices come first, then the ones for every
+#   host; the longest prefix wins.
+price /premium/        10000   premium articles
+price /premium/big/    250000  the big ones
+# price https://example.com/members/  50000  members only
